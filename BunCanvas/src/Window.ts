@@ -264,6 +264,7 @@ export class Window extends WindowEventTarget {
 
 	#vsync = true;
 	get vsync(){return this.#vsync}
+
 	set vsync(v : boolean){
 		this.#vsync = v
 		lib.symbols.set_vsync(v)
@@ -365,8 +366,28 @@ export class Window extends WindowEventTarget {
 					}
 						lib.symbols.canvas_flush_gpu();
 				}
-				setImmediate(loop);
+				if (!this.#vsync) setImmediate(loop);
 			};
+
+			render_thread.onmessage = (msg) => {
+				const frameSignal = msg.data;
+
+				if (frameSignal == 2) {
+					if (shuttingDown) return;
+					shuttingDown = true;
+					lib.symbols.destroy_window();
+					lib.symbols.images_cleanup();
+					process.exit(0);
+					return;
+				}
+
+				if (frameSignal === 0) {
+					loop()
+				}
+				if (frameSignal === 1) {
+					lib.symbols.create_window(width, height, titleBuf);
+				}
+			}
 
 			loop()
 		}else /* MACOS JS LOOP */ {

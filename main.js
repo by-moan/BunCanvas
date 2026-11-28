@@ -1,7 +1,7 @@
 import { Window, requestAnimationFrame, Canvas, Image, DOMMatrix, Audio, Path2D } from "./BunCanvas";
 
 
-const window = new Window(800,600, "Physics", {vsync:false, maxFramerate:0});
+const window = new Window(800,600, "Physics", {vsync:true, maxFramerate: 30});
 // Create and append canvas
 const canvas = new Canvas(800,600)
 window.append(canvas);

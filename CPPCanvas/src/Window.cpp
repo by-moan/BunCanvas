@@ -8,7 +8,7 @@ static std::mutex renderMutex;
 void render_composited_canvases(SkCanvas* targetCanvas);
 
 void present_composited_frame() {
-    std::lock_guard<std::mutex> lock(renderMutex);
+    // std::lock_guard<std::mutex> lock(renderMutex);
 
     if (!ready || swapchainSurfaces.empty()) return;
 
@@ -17,6 +17,7 @@ void present_composited_frame() {
 
     uint32_t imageIndex = 0;
     if (!VK::acquireNextImage(&imageIndex)) {
+        std::cout << "image not acquired!\n";
         renderThreadContext->context->flushAndSubmit(GrSyncCpu::kYes);
         clearSwapchainSurfaces();
         VK::recreateSwapchain(width, height, currentVsync);
@@ -100,23 +101,28 @@ GLFWmonitor* getCurrentMonitor(GLFWwindow* window) {
     return bestMonitor;
 }
 
-void window_resize_callback(GLFWwindow* window, int w, int h) {
-    if (w <= 0 || h <= 0) return;
+// void on_window_resize(){
+    
+//     if (renderThreadContext && renderThreadContext->context) {
+//         renderThreadContext->context->flushAndSubmit(GrSyncCpu::kYes);
+//     }
+//     clearSwapchainSurfaces();
+//     VK::recreateSwapchain(width, height, currentVsync);
+//     rebuildSwapchainSurfaces();
 
+//     // wPropertiesViewer[0] = true;
+//     // wPropertiesViewer[1] = width;
+//     // wPropertiesViewer[2] = height;
+
+//     present_composited_frame();
+// }
+
+bool fbResized = false;
+void window_resize_callback(GLFWwindow* window, int w, int h) {
+    if (w <= 0 || h <= 0 || fbResized) return;
+    fbResized = true;
     width = w;
     height = h;
-    if (renderThreadContext && renderThreadContext->context) {
-        renderThreadContext->context->flushAndSubmit(GrSyncCpu::kYes);
-    }
-    clearSwapchainSurfaces();
-    VK::recreateSwapchain(width, height, currentVsync);
-    rebuildSwapchainSurfaces();
-
-    wPropertiesViewer[0] = true;
-    wPropertiesViewer[1] = width;
-    wPropertiesViewer[2] = height;
-
-    present_composited_frame();
 }
 
 double prevX = 0;
@@ -388,16 +394,25 @@ extern "C" {
         while (!(wPropertiesViewer[3] = glfwWindowShouldClose(window))) {
             glfwPollEvents();
 
-            if (!vsyncQueue.empty()) {
+            if (!vsyncQueue.empty() || fbResized) {
                 std::lock_guard<std::mutex> lock(renderMutex);
-                currentVsync = vsyncQueue.back();
-                vsyncQueue.clear();
-                renderThreadContext->context->flushAndSubmit(GrSyncCpu::kYes);
+                //Condition is ambiguous, so if framebuffer was resized and the queue is empty it segfaults
+                if (!vsyncQueue.empty()) {
+                    currentVsync = vsyncQueue.back();
+                    vsyncQueue.clear();
+                };
+                if (fbResized) {
+                    wPropertiesViewer[0] = true;
+                    wPropertiesViewer[1] = width;
+                    wPropertiesViewer[2] = height;
+                    fbResized = false;
+                }
+                // renderThreadContext->context->flushAndSubmit(GrSyncCpu::kYes);
                 clearSwapchainSurfaces();
                 VK::recreateSwapchain(width, height, currentVsync);
                 rebuildSwapchainSurfaces();
             }
-            onrefresh(0);
+            if (currentVsync == true) onrefresh(0);
             present_composited_frame();
             frameReady = false;
         }

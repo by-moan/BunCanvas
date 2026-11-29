@@ -317,30 +317,20 @@ export class Window extends WindowEventTarget {
 			});
 
 			let shuttingDown = false;
-
-			// Removed 'async' wrapper to prevent promise allocation overhead
-			render_thread.onmessage = (msg) => {
-				const frameSignal = msg.data;
-
-				if (frameSignal == 2) {
-					if (shuttingDown) return;
-					shuttingDown = true;
-					lib.symbols.destroy_window();
-					lib.symbols.images_cleanup();
-					process.exit(0);
-					return;
-				}
-
-				if (frameSignal === 1) {
-					lib.symbols.create_window(width, height, titleBuf);
-				}
-			}
-
 			let pendingFrame = false;
 			let lastFrame = performance.now();
 
 			const loop = () => {
 				// lib.symbols.signal_frame_ready();
+				if (this.#wPropertiesViewer[3] && !shuttingDown) {
+					shuttingDown = true;
+					WindowThread.unref?.()
+					lib.symbols.destroy_window();
+					lib.symbols.images_cleanup();
+					process.exit(0);
+				} else if (shuttingDown) return;
+
+				
 				this.#processEvents();
 
 				const frameInterval = this.maxFramerate > 0 ? 1000 / this.maxFramerate : 0;
@@ -371,15 +361,6 @@ export class Window extends WindowEventTarget {
 
 			render_thread.onmessage = (msg) => {
 				const frameSignal = msg.data;
-
-				if (frameSignal == 2) {
-					if (shuttingDown) return;
-					shuttingDown = true;
-					lib.symbols.destroy_window();
-					lib.symbols.images_cleanup();
-					process.exit(0);
-					return;
-				}
 
 				if (frameSignal === 0) {
 					loop()

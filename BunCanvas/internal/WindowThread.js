@@ -18,6 +18,6 @@ self.onmessage = (msg)=>{
         }
     });
     lib.symbols.setup_render_thread(w,h,t,MessagePost.ptr,vsync);
-    // self.postMessage(2)
+    self.postMessage(2)
 }
 

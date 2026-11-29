@@ -407,7 +407,7 @@ extern "C" {
                     wPropertiesViewer[2] = height;
                     fbResized = false;
                 }
-                // renderThreadContext->context->flushAndSubmit(GrSyncCpu::kYes);
+                renderThreadContext->context->flushAndSubmit(GrSyncCpu::kYes);
                 clearSwapchainSurfaces();
                 VK::recreateSwapchain(width, height, currentVsync);
                 rebuildSwapchainSurfaces();
@@ -416,7 +416,7 @@ extern "C" {
             present_composited_frame();
             frameReady = false;
         }
-        onrefresh(2);
+
     }
 
     WINDOWS_EXPORT bool canvas_init_gpu_context() {

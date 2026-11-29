@@ -17,6 +17,7 @@ import { writePtrU64 } from "../../../internal/native/memWrite";
 import { TextMetrics } from "../../TextMetrics";
 import { Path2D } from "../../Path2D";
 import { CanvasGradient } from "../canvasGradient";
+import { ImageData } from "../../ImageData";
 
 class Render2DState {
     lineWidth = 0;

@@ -1,13 +1,10 @@
 import { lib } from "../internal/symbols.js";
 import { INTERNAL_TOKEN } from "../internal/ConstructEnforcer.js";
-import { CanvasBatchedRenderingContext2D, CanvasImmediateRenderingContext2D, CanvasRenderingContext2D, ctx2ds } from "./Canvas/RenderingContexts/RenderingContext2D.js";
-
+import { CanvasBatchedRenderingContext2D, CanvasImmediateRenderingContext2D, CanvasRenderingContext2D, ctx2ds } from "./Canvas/RenderingContexts/CanvasRenderingContext2D";
 
 const canvasFinalizationRegistry = new FinalizationRegistry((ptr: any)=>{
     lib.symbols.canvas_destroy(ptr);
 });
-
-
 
 
 interface CanvasRenderingContext2DSettings {

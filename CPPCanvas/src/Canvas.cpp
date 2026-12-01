@@ -1314,6 +1314,7 @@ extern "C" {
             
             #ifndef __APPLE__
             if (gpuContextReady && obj->hasBackendTex) {
+                // mainThreadCtx->context->flushAndSubmit(obj->workSurface);
                 auto img = SkImages::BorrowTextureFrom(
                     mainThreadCtx->context.get(),
                     obj->workBackendTex,
@@ -1321,7 +1322,7 @@ extern "C" {
                     kN32_SkColorType,
                     kPremul_SkAlphaType,
                     nullptr
-                );
+                )->makeRasterImage();
                 
                 if (img) {
                     // canvas->drawImage(img, 0, 0);

@@ -12,7 +12,7 @@ import { WheelEvent } from "./WheelEvent.js";
 import { GLFW_CODE_MAP, GLFW_KEY_MAP, GLFW_KEY_MAP_SHIFT } from "../internal/window/glfwKeyMap.js";
 import { ptrs } from "../internal/pointers.js";
 import { WindowEventListenerNames, WindowEventTarget } from "../internal/Event/WindowEventTarget.js";
-import { ctx2ds } from "./Canvas/RenderingContexts/RenderingContext2D.js";
+import { ctx2ds } from "./Canvas/RenderingContexts/CanvasRenderingContext2D.js";
 
 // #region Init
 let requestedFrames : ((arg?: number)=>void)[] = []

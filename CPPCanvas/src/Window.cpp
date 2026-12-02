@@ -119,7 +119,7 @@ GLFWmonitor* getCurrentMonitor(GLFWwindow* window) {
 
 bool fbResized = false;
 void window_resize_callback(GLFWwindow* window, int w, int h) {
-    if (w <= 0 || h <= 0 || fbResized) return;
+    if (w <= 0 || h <= 0) return;
     fbResized = true;
     width = w;
     height = h;
@@ -504,6 +504,25 @@ extern "C" {
         wPropertiesViewer[3] = glfwWindowShouldClose(window);
         if (!glfwWindowShouldClose(window)) {
             glfwPollEvents();
+
+            if (!vsyncQueue.empty() || fbResized) {
+                std::lock_guard<std::mutex> lock(renderMutex);
+                //Condition is ambiguous, so if framebuffer was resized and the queue is empty it segfaults
+                if (!vsyncQueue.empty()) {
+                    currentVsync = vsyncQueue.back();
+                    vsyncQueue.clear();
+                };
+                if (fbResized) {
+                    wPropertiesViewer[0] = true;
+                    wPropertiesViewer[1] = width;
+                    wPropertiesViewer[2] = height;
+                    fbResized = false;
+                }
+                renderThreadContext->context->flushAndSubmit(GrSyncCpu::kYes);
+                clearSwapchainSurfaces();
+                VK::recreateSwapchain(width, height, currentVsync);
+                rebuildSwapchainSurfaces();
+            }
 
             if (renderThreadContext && renderThreadContext->context) {
                 for (auto* element : canvases) {

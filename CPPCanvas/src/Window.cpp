@@ -416,7 +416,7 @@ extern "C" {
             present_composited_frame();
             frameReady = false;
         }
-
+        onrefresh(2);
     }
 
     WINDOWS_EXPORT bool canvas_init_gpu_context() {

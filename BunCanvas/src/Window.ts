@@ -368,6 +368,13 @@ export class Window extends WindowEventTarget {
 				if (frameSignal === 1) {
 					lib.symbols.create_window(width, height, titleBuf);
 				}
+				if (frameSignal === 2 && !shuttingDown) {
+					shuttingDown = true;
+					WindowThread.unref?.()
+					lib.symbols.destroy_window();
+					lib.symbols.images_cleanup();
+					process.exit(0);
+				};
 			}
 
 			loop()

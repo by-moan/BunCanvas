@@ -1,7 +1,7 @@
 import { Window, requestAnimationFrame, Canvas, Image, DOMMatrix, Audio, Path2D } from "./BunCanvas";
 
 
-const window = new Window(800,600, "Physics", {vsync:false, maxFramerate: 165});
+const window = new Window(800,600, "thing", {vsync:true});
 // Create and append canvas
 const canvas = new Canvas(800,600)
 window.append(canvas);
@@ -11,7 +11,7 @@ window.onresize = (evt)=>{
     canvas.height = window.innerHeight
 }
 
-const ctx = canvas.getContext('2d', {desynchronized:true, pipeline:"batched"});
+const ctx = canvas.getContext('2d', {pipeline:"batched"});
 
 // Forward native canvas events to canvas/window callback properties
 if (canvas) {
@@ -110,19 +110,19 @@ class Ball {
     static BallShinePath = new Path2D()
     
     draw(ctx) {
-        ctx.save();
-        ctx.translate(this.x, this.y);
+        // ctx.save();
+        // ctx.translate(this.x, this.y);
         
-        // Glow & Color
-        ctx.fillStyle = this.color;
-        ctx.fill(Ball.BallPath);
+        // // Glow & Color
+        // ctx.fillStyle = this.color;
+        // ctx.fill(Ball.BallPath);
         
-        // Highlight arc for depth
-        ctx.beginPath();
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
-        ctx.fill(Ball.BallShinePath);
+        // // Highlight arc for depth
+        // ctx.beginPath();
+        // ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+        // ctx.fill(Ball.BallShinePath);
         
-        ctx.restore();
+        // ctx.restore();
     }
 }
 
@@ -319,16 +319,16 @@ function step(now) {
         resolveCollisions();
     }
     
-    // Canvas Background clear with subtle trail fade
+    // // Canvas Background clear with subtle trail fade
     ctx.fillStyle = 'rgba(9, 13, 22, 0.35)';
     ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
     
-    // Render all ball objects
+    // // Render all ball objects
     for (let i = 0; i < balls.length; i++) {
         balls[i].draw(ctx);
     }
     
-    // Render Canvas HUD
+    // // Render Canvas HUD
     drawCanvasHUD(ctx);
     
     // FPS Counter

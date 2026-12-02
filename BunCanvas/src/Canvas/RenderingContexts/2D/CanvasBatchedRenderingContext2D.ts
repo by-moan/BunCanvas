@@ -213,8 +213,8 @@ export class CanvasBatchedRenderingContext2D extends CanvasRenderingContext2D {
 		this.#transformDirty = true;
 	}
 
-	rotate(deg : number){
-		this.#currentState.transform.rotateSelf(deg)
+	rotate(rad : number){
+		this.#currentState.transform.rotateSelf(rad * (180/Math.PI))
 		this.#transformDirty = true;
 	}
 
@@ -873,6 +873,7 @@ export class CanvasBatchedRenderingContext2D extends CanvasRenderingContext2D {
 
 	getImageData(x: number, y: number, w: number, h: number): ImageData {
 		const arr = new Uint8ClampedArray(w * h * 4);
+		this.#flush(true)
 		lib.symbols.canvas_get_image_data(ptrs.get(this), x, y, w, h, ptr(arr));
 		return new ImageData(arr, w, h);
 	}

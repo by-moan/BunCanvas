@@ -91,53 +91,39 @@ export class Window extends WindowEventTarget {
 	#processEvents() {
 		if (this.#wPropertiesViewer[0] !== 0) {
 			this.#wPropertiesViewer[0] = 0;
-			const details = new Event("resize");
-			this.dispatchEvent(details)
+			if (this.hasListeners("resize")) {
+				this.dispatchEvent(new Event("resize"));
+			}
 		}
 
 		if (this.#mMoveViewer[0] !== 0) {
 			this.#mMoveViewer[0] = 0;
-			const evt = new MouseEvent("mousemove", {
-				button: 0,
-				buttons: this.#mMoveViewer[5],
-				clientX: this.#mMoveViewer[1],
-				clientY: this.#mMoveViewer[2],
-				movementX: this.#mMoveViewer[3],
-				movementY: this.#mMoveViewer[4],
-				screenX: this.#mMoveViewer[1],
-				screenY: this.#mMoveViewer[2],
-				shiftKey: Boolean(this.#mMoveViewer[6]),
-				ctrlKey: Boolean(this.#mMoveViewer[7]),
-				altKey: Boolean(this.#mMoveViewer[8]),
-				metaKey: Boolean(this.#mMoveViewer[9]),
-				bubbles: true,
-				cancelable: true,
-			});
-
-			// if (this.onmousemove) this.onmousemove(evt);
-			// this.#mMoveEvts.forEach((item) => item.cb(evt));
-			this.dispatchEvent(evt)
+			if (this.hasListeners("mousemove")) {
+				const evt = new MouseEvent("mousemove", {
+					button: 0,
+					buttons: this.#mMoveViewer[5],
+					clientX: this.#mMoveViewer[1],
+					clientY: this.#mMoveViewer[2],
+					movementX: this.#mMoveViewer[3],
+					movementY: this.#mMoveViewer[4],
+					screenX: this.#mMoveViewer[1],
+					screenY: this.#mMoveViewer[2],
+					shiftKey: Boolean(this.#mMoveViewer[6]),
+					ctrlKey: Boolean(this.#mMoveViewer[7]),
+					altKey: Boolean(this.#mMoveViewer[8]),
+					metaKey: Boolean(this.#mMoveViewer[9]),
+					bubbles: true,
+					cancelable: true,
+				});
+				this.dispatchEvent(evt);
+			}
 		}
 
 		if (this.#mDownViewer[0] !== 0) {
 			this.#mDownViewer[0] = 0;
-			const evt = new MouseEvent("mousedown", {
-				clientX: this.#mDownViewer[1],
-				clientY: this.#mDownViewer[2],
-				button: this.#mDownViewer[3],
-				buttons: this.#mDownViewer[4],
-				shiftKey: Boolean(this.#mDownViewer[5]),
-				ctrlKey: Boolean(this.#mDownViewer[6]),
-				altKey: Boolean(this.#mDownViewer[7]),
-				metaKey: Boolean(this.#mDownViewer[8]),
-				screenX: this.#mDownViewer[1],
-				screenY: this.#mDownViewer[2],
-				bubbles: true,
-				cancelable: true,
-			});
-			// console.log(this.#mDownViewer[4]&2)
-			if (this.#mDownViewer[3] == 2) {
-				const evt = new MouseEvent("contextmenu", {
+
+			if (this.#mDownViewer[3] === 2 && this.hasListeners("contextmenu")) {
+				const ctxEvt = new MouseEvent("contextmenu", {
 					clientX: this.#mDownViewer[1],
 					clientY: this.#mDownViewer[2],
 					button: this.#mDownViewer[3],
@@ -151,92 +137,124 @@ export class Window extends WindowEventTarget {
 					bubbles: true,
 					cancelable: true,
 				});
-				this.dispatchEvent(evt)
+				this.dispatchEvent(ctxEvt);
 			}
-			this.dispatchEvent(evt)
+
+			if (this.hasListeners("mousedown")) {
+				const evt = new MouseEvent("mousedown", {
+					clientX: this.#mDownViewer[1],
+					clientY: this.#mDownViewer[2],
+					button: this.#mDownViewer[3],
+					buttons: this.#mDownViewer[4],
+					shiftKey: Boolean(this.#mDownViewer[5]),
+					ctrlKey: Boolean(this.#mDownViewer[6]),
+					altKey: Boolean(this.#mDownViewer[7]),
+					metaKey: Boolean(this.#mDownViewer[8]),
+					screenX: this.#mDownViewer[1],
+					screenY: this.#mDownViewer[2],
+					bubbles: true,
+					cancelable: true,
+				});
+				this.dispatchEvent(evt);
+			}
 		}
 
 		if (this.#mUpViewer[0] !== 0) {
 			this.#mUpViewer[0] = 0;
-			const evt = new MouseEvent("mouseup", {
-				clientX: this.#mUpViewer[1],
-				clientY: this.#mUpViewer[2],
-				button: this.#mUpViewer[3],
-				buttons: this.#mUpViewer[4],
-				shiftKey: Boolean(this.#mUpViewer[5]),
-				ctrlKey: Boolean(this.#mUpViewer[6]),
-				altKey: Boolean(this.#mUpViewer[7]),
-				metaKey: Boolean(this.#mUpViewer[8]),
-				screenX: this.#mUpViewer[1],
-				screenY: this.#mUpViewer[2],
-				bubbles: true,
-				cancelable: true,
-			});
-			this.dispatchEvent(evt)
+			if (this.hasListeners("mouseup")) {
+				const evt = new MouseEvent("mouseup", {
+					clientX: this.#mUpViewer[1],
+					clientY: this.#mUpViewer[2],
+					button: this.#mUpViewer[3],
+					buttons: this.#mUpViewer[4],
+					shiftKey: Boolean(this.#mUpViewer[5]),
+					ctrlKey: Boolean(this.#mUpViewer[6]),
+					altKey: Boolean(this.#mUpViewer[7]),
+					metaKey: Boolean(this.#mUpViewer[8]),
+					screenX: this.#mUpViewer[1],
+					screenY: this.#mUpViewer[2],
+					bubbles: true,
+					cancelable: true,
+				});
+				this.dispatchEvent(evt);
+			}
 		}
 
 		if (this.#mClickViewer[0] !== 0) {
 			this.#mClickViewer[0] = 0;
-			const evt = new MouseEvent("click", {
-				clientX: this.#mClickViewer[1],
-				clientY: this.#mClickViewer[2],
-				button: this.#mClickViewer[3],
-				buttons: this.#mClickViewer[4],
-				shiftKey: Boolean(this.#mClickViewer[5]),
-				ctrlKey: Boolean(this.#mClickViewer[6]),
-				altKey: Boolean(this.#mClickViewer[7]),
-				metaKey: Boolean(this.#mClickViewer[8]),
-				screenX: this.#mClickViewer[1],
-				screenY: this.#mClickViewer[2],
-				detail: 1,
-				bubbles: true,
-				cancelable: true,
-			});
-			this.dispatchEvent(evt)
+			if (this.hasListeners("click")) {
+				const evt = new MouseEvent("click", {
+					clientX: this.#mClickViewer[1],
+					clientY: this.#mClickViewer[2],
+					button: this.#mClickViewer[3],
+					buttons: this.#mClickViewer[4],
+					shiftKey: Boolean(this.#mClickViewer[5]),
+					ctrlKey: Boolean(this.#mClickViewer[6]),
+					altKey: Boolean(this.#mClickViewer[7]),
+					metaKey: Boolean(this.#mClickViewer[8]),
+					screenX: this.#mClickViewer[1],
+					screenY: this.#mClickViewer[2],
+					detail: 1,
+					bubbles: true,
+					cancelable: true,
+				});
+				this.dispatchEvent(evt);
+			}
 		}
 
 		if (this.#mWheelViewer[0] !== 0) {
 			this.#mWheelViewer[0] = 0;
-			const evt = new WheelEvent("wheel", {
-				deltaX: -this.#mWheelViewer[1] * 120,
-				deltaY: -this.#mWheelViewer[2] * 120,
-				deltaMode: WheelEvent.DOM_DELTA_PIXEL,
-				button: this.#mWheelViewer[3],
-				buttons: this.#mWheelViewer[4],
-				// Use current cursor position from #mMoveViewer[1]/[2] (indices [3]/[4] were movementX/Y)
-				clientX: this.#mMoveViewer[1],
-				clientY: this.#mMoveViewer[2],
-				screenX: this.#mMoveViewer[1],
-				screenY: this.#mMoveViewer[2],
-				shiftKey: Boolean(this.#mMoveViewer[6]),
-				ctrlKey: Boolean(this.#mMoveViewer[7]),
-				altKey: Boolean(this.#mMoveViewer[8]),
-				metaKey: Boolean(this.#mMoveViewer[9]),
-				bubbles: true,
-				cancelable: true,
-			});
-			this.dispatchEvent(evt)
+			if (this.hasListeners("wheel")) {
+				const evt = new WheelEvent("wheel", {
+					deltaX: -this.#mWheelViewer[1] * 120,
+					deltaY: -this.#mWheelViewer[2] * 120,
+					deltaMode: WheelEvent.DOM_DELTA_PIXEL,
+					button: this.#mWheelViewer[3],
+					buttons: this.#mWheelViewer[4],
+					// Use current cursor position from #mMoveViewer[1]/[2] (indices [3]/[4] were movementX/Y)
+					clientX: this.#mMoveViewer[1],
+					clientY: this.#mMoveViewer[2],
+					screenX: this.#mMoveViewer[1],
+					screenY: this.#mMoveViewer[2],
+					shiftKey: Boolean(this.#mMoveViewer[6]),
+					ctrlKey: Boolean(this.#mMoveViewer[7]),
+					altKey: Boolean(this.#mMoveViewer[8]),
+					metaKey: Boolean(this.#mMoveViewer[9]),
+					bubbles: true,
+					cancelable: true,
+				});
+				this.dispatchEvent(evt);
+			}
 		}
 
 		if (this.#kDownViewer[0] !== 0) {
 			this.#kDownViewer[0] = 0;
-			const evt = this.#createKeyboardEvent("keydown", this.#kDownViewer);
-			this.dispatchEvent(evt)
+			if (this.hasListeners("keydown")) {
+				const evt = this.#createKeyboardEvent("keydown", this.#kDownViewer);
+				this.dispatchEvent(evt);
+			}
 		}
 
 		if (this.#kUpViewer[0] !== 0) {
 			this.#kUpViewer[0] = 0;
-			const evt = this.#createKeyboardEvent("keyup", this.#kUpViewer);
-			this.dispatchEvent(evt)
+			if (this.hasListeners("keyup")) {
+				const evt = this.#createKeyboardEvent("keyup", this.#kUpViewer);
+				this.dispatchEvent(evt);
+			}
 		}
-		
+
 		if (this.#wPropertiesViewer[4] !== 0) {
 			this.#wPropertiesViewer[4] = 0;
-			this.dispatchEvent(new Event("focus"))
+			if (this.hasListeners("focus")) {
+				this.dispatchEvent(new Event("focus"));
+			}
 		}
+
 		if (this.#wPropertiesViewer[5] !== 0) {
 			this.#wPropertiesViewer[5] = 0;
-			this.dispatchEvent(new Event("blur"))
+			if (this.hasListeners("blur")) {
+				this.dispatchEvent(new Event("blur"));
+			}
 		}
 	}
 

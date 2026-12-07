@@ -113,7 +113,7 @@ else ifeq ($(PLATFORM),linux)
 			"$(SKIA_OUT)/libskia.a" \
 			"$(GLFW_LIB)" \
 			-I$(CANVAS_DIR)/Thirdparty/skia_build/skia/ \
-			-I$(CANVAS_DIR)/Thirdparty/glad/include \
+			-I$(CANVAS_DIR)/Thirdparty/glfw/include \
 			-L/usr/lib/clang/22/lib/linux \
 			\
 			-Wl,-Bdynamic \

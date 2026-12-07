@@ -1,4 +1,5 @@
 import { Mixin } from "../Mixin";
+import { EventTargetEmitter } from "./EventTargetEmitter";
 import { KeyboardEventMixin, KeyboardEventListenerNames } from "./KeyboardEventTarget";
 import { MouseEventMixin, MouseEventListenerNames } from "./MouseEventTarget";
 import { setHandler } from "./setEventHandler";
@@ -21,7 +22,7 @@ export interface IWindowEventTarget {
 
 export type WindowEventListenerNames = "resize" | "focus" | "blur" | KeyboardEventListenerNames | MouseEventListenerNames
 
-export class WindowEventTarget extends Mixin(EventTarget, MouseEventMixin, KeyboardEventMixin) implements EventTarget, IWindowEventTarget {
+export class WindowEventTarget extends Mixin(EventTargetEmitter, MouseEventMixin, KeyboardEventMixin) implements EventTarget, IWindowEventTarget {
     #resizeHandler: ((evt: Event) => any) | null = null;
     #focusHandler: ((evt: FocusEvent) => any) | null = null;
     #blurHandler: ((evt: FocusEvent) => any) | null = null;

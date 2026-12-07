@@ -208,7 +208,7 @@ std::vector<int> vsyncQueue;
 
 std::vector<BackedSurface*> swapchainSurfaces;
 
-BackedSurface* createSurface(uint32_t imageIndex) {
+BackedSurface* createBackedSurface(uint32_t imageIndex) {
     GrBackendRenderTarget backendRT = VK::getSwapchainRenderTarget(imageIndex);
     sk_sp<SkSurface> sfc = SkSurfaces::WrapBackendRenderTarget(
         renderThreadContext->context.get(),
@@ -236,7 +236,7 @@ void rebuildSwapchainSurfaces() {
     swapchainSurfaces.reserve(count);
 
     for (uint32_t i = 0; i < count; ++i) {
-        swapchainSurfaces.push_back(createSurface(i));
+        swapchainSurfaces.push_back(createBackedSurface(i));
     }
 }
 #ifndef __APPLE__

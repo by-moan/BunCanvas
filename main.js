@@ -1,7 +1,7 @@
 import { Window, requestAnimationFrame, Canvas, Image, DOMMatrix, Audio, Path2D } from "./BunCanvas";
 
 
-const window = new Window(800,600, "thing", {vsync:true});
+const window = new Window(800,600, "thing", {vsync:false});
 // Create and append canvas
 const canvas = new Canvas(800,600)
 window.append(canvas);
@@ -110,19 +110,19 @@ class Ball {
     static BallShinePath = new Path2D()
     
     draw(ctx) {
-        // ctx.save();
-        // ctx.translate(this.x, this.y);
+        ctx.save();
+        ctx.translate(this.x, this.y);
         
-        // // Glow & Color
-        // ctx.fillStyle = this.color;
-        // ctx.fill(Ball.BallPath);
+        // Glow & Color
+        ctx.fillStyle = this.color;
+        ctx.fill(Ball.BallPath);
         
-        // // Highlight arc for depth
-        // ctx.beginPath();
-        // ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
-        // ctx.fill(Ball.BallShinePath);
+        // Highlight arc for depth
+        ctx.beginPath();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+        ctx.fill(Ball.BallShinePath);
         
-        // ctx.restore();
+        ctx.restore();
     }
 }
 

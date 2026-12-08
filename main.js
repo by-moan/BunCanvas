@@ -1,4 +1,4 @@
-import { Window, requestAnimationFrame, Canvas, Image, DOMMatrix, Audio, Path2D } from "./BunCanvas";
+import { Window, requestAnimationFrame, Canvas, Image, DOMMatrix, Audio, Path2D, InputEvent } from "./BunCanvas";
 
 
 const window = new Window(800,600, "thing", {vsync:false});
@@ -346,6 +346,13 @@ for (let i = 0; i < 1000; i++) {
     const rx = 100 + Math.random() * (window.innerWidth - 200);
     const ry = 50 + Math.random() * (window.innerHeight / 2);
     balls.push(new Ball(rx, ry, PHYSICS.defaultRadius, (Math.random() - 0.5) * 6, (Math.random() - 0.5) * 4));
+}
+
+/**
+ * @param {InputEvent} evt 
+ */
+window.oninput = (evt)=>{
+    console.log(evt.data, evt.inputType)
 }
 
 // Start Animation Frame Loop

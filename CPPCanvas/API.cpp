@@ -256,19 +256,25 @@ static _Float64_t mWheelViewer[5]{};
 static int32_t kDownViewer[7]{};
 static int32_t kUpViewer[7]{};
 
+static uint32_t wInputViewer[2]{};
+
 
 bool frameReady = true;
 
 extern "C" {
     WINDOWS_EXPORT int32_t* get_wPropertiesViewer(){return wPropertiesViewer;}
+
     WINDOWS_EXPORT _Float64_t* get_mMoveViewer(){return mMoveViewer;}
     WINDOWS_EXPORT _Float64_t* get_mClickViewer(){return mClickViewer;}
     WINDOWS_EXPORT _Float64_t* get_mDownViewer(){return mDownViewer;}
     WINDOWS_EXPORT _Float64_t* get_mUpViewer(){return mUpViewer;}
+    WINDOWS_EXPORT _Float64_t* get_mWheelViewer(){return mWheelViewer;}
+
     WINDOWS_EXPORT int32_t* get_kDownViewer(){return kDownViewer;}
     WINDOWS_EXPORT int32_t* get_kUpViewer(){return kUpViewer;}
 
-    WINDOWS_EXPORT _Float64_t* get_mWheelViewer(){return mWheelViewer;}
+    WINDOWS_EXPORT uint32_t* get_inputViewer(){return wInputViewer;}
+
 }
 
 // For this function to compile the object to convert MUST have the following components: static constexpr uint64_t MAGIC and uint64_t magic

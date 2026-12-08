@@ -17,7 +17,7 @@ void present_composited_frame() {
 
     uint32_t imageIndex = 0;
     if (!VK::acquireNextImage(&imageIndex)) {
-        std::cout << "image not acquired!\n";
+        std::cout << "[WARN] present_composited_frame(): Image not acquired!\n";
         renderThreadContext->context->flushAndSubmit(GrSyncCpu::kYes);
         clearSwapchainSurfaces();
         VK::recreateSwapchain(width, height, currentVsync);
@@ -251,6 +251,11 @@ void keyboard_key_callback(GLFWwindow* window, int key, int scancode, int action
     }
 }
 
+void window_input_callback(GLFWwindow* window, uint32_t codepoint) {
+    wInputViewer[0] = true;
+    wInputViewer[1] = codepoint;
+}
+
 void window_scroll_callback(GLFWwindow* window, double xoffset, double yoffset) {
     mWheelViewer[0] = true;
     mWheelViewer[1] = xoffset;
@@ -362,15 +367,16 @@ extern "C" {
             present_composited_frame();
         });
         glfwSetWindowFocusCallback(window, window_focus_callback);
+        glfwSetCharCallback(window, window_input_callback);
 
         if (!VK::initCore()) {
-            std::cerr << "Failed to initialize Vulkan core!\n";
+            std::cerr << "[CRIT_ERR] Failed to initialize Vulkan core!\n";
             return;
         }
 
         renderThreadContext = new ContextWrapper(VK::createRenderThreadContext());
         if (!renderThreadContext->context) {
-            std::cerr << "Render thread Vulkan context was not created!\n";
+            std::cerr << "[CRIT_ERR] Render thread Vulkan context was not created!\n";
             return;
         }
 
@@ -379,13 +385,13 @@ extern "C" {
         currentHeight = height;
 
         if (!VK::initWindowSurface(window, width, height, currentVsync)) {
-            std::cerr << "Vulkan swapchain was not created!\n";
+            std::cerr << "[CRIT_ERR] Vulkan swapchain was not created!\n";
             return;
         }
 
         rebuildSwapchainSurfaces();
         if (swapchainSurfaces.empty() || !swapchainSurfaces[0]->surface) {
-            std::cerr << "Swapchain surfaces were not created!\n";
+            std::cerr << "[CRIT_ERR] Swapchain surfaces were not created!\n";
             return;
         }
 
@@ -455,6 +461,8 @@ extern "C" {
         glfwSetWindowRefreshCallback(window, [](GLFWwindow*) {
             present_composited_frame();
         });
+        glfwSetWindowFocusCallback(window, window_focus_callback);
+        glfwSetCharCallback(window, window_input_callback);
 
         if (!VK::initCore()) return;
         renderThreadContext = new ContextWrapper(VK::createRenderThreadContext());
@@ -615,4 +623,9 @@ extern "C" {
             }
         }
     }
+
+    WINDOWS_EXPORT const char* get_clipboard_contents() {
+        return glfwGetClipboardString(window);
+    }
+
 }

@@ -9,9 +9,10 @@ export { FontFace } from "./src/FontFace";
 
 export { TextMetrics } from "./src/TextMetrics";
 
-export { MouseEvent } from "./src/MouseEvent";
-export { WheelEvent } from "./src/WheelEvent";
-export { KeyboardEvent } from "./src/KeyboardEvent";
+export { MouseEvent } from "./src/Event/MouseEvent";
+export { WheelEvent } from "./src/Event/WheelEvent";
+export { KeyboardEvent } from "./src/Event/KeyboardEvent";
+export { InputEvent } from "./src/Event/InputEvent";
 
 export { CanvasGradient } from "./src/Canvas/canvasGradient";
 export { Canvas } from "./src/Canvas";

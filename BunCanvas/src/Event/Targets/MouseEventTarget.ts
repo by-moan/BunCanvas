@@ -1,5 +1,5 @@
-import { Constructor } from "../Mixin";
-import { setHandler } from "./setEventHandler";
+import { Constructor } from "../../../internal/Mixin";
+import { setHandler } from "../../../internal/setEventHandler";
 
 export interface IMouseEventTarget {
     onmousemove: ((evt: MouseEvent) => any) | null;

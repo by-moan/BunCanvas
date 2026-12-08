@@ -75,6 +75,10 @@ export const lib = dlopen(dlPath, {
 		args: [],
 		returns: "ptr",
 	},
+	get_inputViewer:{
+		args: [],
+		returns: "ptr",
+	},
 	set_vsync: {
 		args: ["bool"],
 		returns: "void",
@@ -90,6 +94,10 @@ export const lib = dlopen(dlPath, {
 	window_set_fullscreen: {
 		args: ["bool"],
 		returns: "void",
+	},
+	get_clipboard_contents: {
+		args: [],
+		returns: "ptr",
 	},
 	update_window: {
 		args: ["ptr"],

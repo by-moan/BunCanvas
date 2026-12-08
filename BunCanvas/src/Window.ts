@@ -1,18 +1,19 @@
 import { lib,encoder, dlPath } from "../internal/symbols.js";
-import { MouseEvent } from "./MouseEvent.js"
+import { MouseEvent } from "./Event/MouseEvent.js"
 
-import { dlopen, ptr, toArrayBuffer, JSCallback } from "bun:ffi"
-import { KeyboardEvent, KeyboardEventCode, KeyboardEventKey } from "./KeyboardEvent.js";
+import { dlopen, ptr, toArrayBuffer, JSCallback, CString } from "bun:ffi"
+import { KeyboardEvent, KeyboardEventCode, KeyboardEventKey } from "./Event/KeyboardEvent.js";
 import { FontFace } from "./FontFace.js";
 
 // @ts-expect-error Suppressing missing default export for text asset import
 import WindowThread from "../internal/WindowThread.js" with { type:"text" };
 import { Canvas } from "./Canvas.js";
-import { WheelEvent } from "./WheelEvent.js";
+import { WheelEvent } from "./Event/WheelEvent.js";
 import { GLFW_CODE_MAP, GLFW_KEY_MAP, GLFW_KEY_MAP_SHIFT } from "../internal/window/glfwKeyMap.js";
 import { ptrs } from "../internal/pointers.js";
-import { WindowEventListenerNames, WindowEventTarget } from "../internal/Event/WindowEventTarget.js";
+import { WindowEventListenerNames, WindowEventTarget } from "./Event/Targets/WindowEventTarget.js";
 import { ctx2ds } from "./Canvas/RenderingContexts/CanvasRenderingContext2D.js";
+import { InputEvent } from "./Event/InputEvent.js";
 
 // #region Init
 let requestedFrames : ((arg?: number)=>void)[] = []
@@ -39,14 +40,18 @@ if (Bun.isMainThread) {
 
 export class Window extends WindowEventTarget {
 	#wPropertiesViewer = new Int32Array(toArrayBuffer(lib.symbols.get_wPropertiesViewer()!,0, 6 * 4));
+
 	#mMoveViewer = new Float64Array(toArrayBuffer(lib.symbols.get_mMoveViewer()!,0, 9 * 8));
 	#mClickViewer = new Float64Array(toArrayBuffer(lib.symbols.get_mClickViewer()!,0, 9 * 8));
 	#mDownViewer = new Float64Array(toArrayBuffer(lib.symbols.get_mDownViewer()!,0, 9 * 8));
 	#mUpViewer = new Float64Array(toArrayBuffer(lib.symbols.get_mUpViewer()!,0, 9 * 8));
+	#mWheelViewer = new Float64Array(toArrayBuffer(lib.symbols.get_mWheelViewer()!,0, 5 * 8));
+
 	#kDownViewer = new Int32Array(toArrayBuffer(lib.symbols.get_kDownViewer()!,0, 7 * 4));
 	#kUpViewer = new Int32Array(toArrayBuffer(lib.symbols.get_kUpViewer()!,0, 7 * 4));
+
+	#wInputViewer = new Uint32Array(toArrayBuffer(lib.symbols.get_inputViewer()!,0, 2 * 4));
 	
-	#mWheelViewer = new Float64Array(toArrayBuffer(lib.symbols.get_mWheelViewer()!,0, 5 * 8));
 
 	#getGlfwKeyLocation(kcode: number): number {
 	if (kcode >= 320 && kcode <= 336) {
@@ -229,6 +234,50 @@ export class Window extends WindowEventTarget {
 
 		if (this.#kDownViewer[0] !== 0) {
 			this.#kDownViewer[0] = 0;
+			if (this.hasListeners("input")) {
+				const key = (GLFW_KEY_MAP[this.#kDownViewer[2] as keyof typeof GLFW_KEY_MAP] ?? "Unknown") as KeyboardEventCode
+				let actionType = null;
+				switch(key) {
+					case "Backspace":{
+						actionType = "deleteContentBackward"
+						break;
+					}
+					case "Delete":{
+						actionType = "deleteContentForward"
+						break;
+					}
+					case "Enter":{
+						actionType = "insertLineBreak"
+						break;
+					}
+					default:{}
+				}
+				if (actionType){
+					const inputEvent = new InputEvent("input", {
+						bubbles: true,
+						cancelable: false,
+						data: null,
+						inputType: actionType,
+						isComposing: false,
+					});
+					this.dispatchEvent(inputEvent);
+				}
+				//@ts-expect-error it *actually* does have overlap, from a-z, f1-f12 and modifiers seeing if it is "v" between all of those
+				if (this.#kDownViewer[4] && key == "v"){
+					const clipBuffer = lib.symbols.get_clipboard_contents();
+					if (clipBuffer && this.hasListeners("input")) {
+						const str = new CString(clipBuffer).toString()
+						const inputEvent = new InputEvent("input", {
+							bubbles: true,
+							cancelable: false,
+							data: str,
+							inputType: "insertFromPaste",
+							isComposing: false,
+						});
+						this.dispatchEvent(inputEvent);
+					}
+				}
+			}
 			if (this.hasListeners("keydown")) {
 				const evt = this.#createKeyboardEvent("keydown", this.#kDownViewer);
 				this.dispatchEvent(evt);
@@ -254,6 +303,22 @@ export class Window extends WindowEventTarget {
 			this.#wPropertiesViewer[5] = 0;
 			if (this.hasListeners("blur")) {
 				this.dispatchEvent(new Event("blur"));
+			}
+		}
+
+		if (this.#wInputViewer[0] !== 0) {
+			this.#wInputViewer[0] = 0;
+			if (this.hasListeners("input")) {
+				const char = String.fromCodePoint(this.#wInputViewer[1]);
+
+				const inputEvent = new InputEvent("input", {
+					bubbles: true,
+					cancelable: false,
+					data: char,
+					inputType: "insertText",
+					isComposing: false,
+				});
+				this.dispatchEvent(inputEvent);
 			}
 		}
 	}

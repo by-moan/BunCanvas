@@ -7,9 +7,6 @@
 			"${workspaceFolder}/CPPCanvas/Thirdparty/glfw/include",
 			"${workspaceFolder}/CPPCanvas/Thirdparty/skia_build/skia/"
 		],
-		"forcedInclude": [
-			"${workspaceFolder}/CPPCanvas/API.cpp"
-		],
 		"compilerPath": "/usr/bin/clang++",
 		"cStandard": "c23",
 		"cppStandard": "c++20",

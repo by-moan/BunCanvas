@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { Pointer, ptr } from "bun:ffi";
 import { lib, encoder } from "../internal/symbols.js";
 import { ptrs } from "../internal/pointers.js";
-import { setHandler } from "../internal/Event/setEventHandler.js";
+import { setHandler } from "../internal/setEventHandler.js";
 
 const fRegistry = new FinalizationRegistry((pointer: bigint | Pointer | null) => {
 	lib.symbols.image_destroy(pointer);

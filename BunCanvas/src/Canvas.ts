@@ -15,10 +15,10 @@ interface CanvasRenderingContext2DSettings {
     pipeline?: "batched" | "immediate";
 }
 
+type RenderingContext = CanvasRenderingContext2D;
+
 export class Canvas {
 	#dim = new Float64Array(2);
-
-	#resizequeued = false;
 
 	#ctx : CanvasRenderingContext2D | null = null;
 	constructor(w=1,h=1) {
@@ -43,7 +43,8 @@ export class Canvas {
 		return this.#dim[1]
 	}
 	
-	getContext(contextType : "2d", args : CanvasRenderingContext2DSettings) {
+	getContext(contextType : "2d", args? : CanvasRenderingContext2DSettings) : RenderingContext | null;
+	getContext(contextType : string, args? : CanvasRenderingContext2DSettings) : RenderingContext | null {
 		if (contextType == "2d") {
 			if (this.#ctx) return this.#ctx
 			
@@ -52,11 +53,12 @@ export class Canvas {
 			}else if (args?.pipeline == "immediate") {
 				this.#ctx = new CanvasImmediateRenderingContext2D(this.#dim[0],this.#dim[1],this, args, INTERNAL_TOKEN)
 			}else {
-				throw new SyntaxError(`Failed to execute 'getContext' on '${this.constructor.name}': unknown pipeline: ${args?.pipeline}`)
+				throw new SyntaxError(`Failed to execute 'getContext' on '${this.constructor.name}': unknown rendering pipeline. Expected "batched" | "immediate", got: ${args?.pipeline}`)
 			}
 			if(!ctx2ds.has(this)) ctx2ds.set(this,this.#ctx!)
 			return this.#ctx
 		}
+		return null;
 	}
 
 	getBoundingClientRect(){

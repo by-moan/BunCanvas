@@ -14,6 +14,7 @@ import { ImageData } from "../../../ImageData";
 
 export class CanvasRenderingContext2D {
 	//#region Lifecycle & Context Management
+	#readbacks = 0;
 	get canvas(): Canvas {
 		return undefined as unknown as Canvas;
 	}
@@ -214,6 +215,12 @@ export class CanvasRenderingContext2D {
 	drawImage(img: Image | Canvas, ...args: Array<number>): void {}
 
 	getImageData(x: number, y: number, w: number, h: number): ImageData {
+		if (this.#readbacks >= 1 && this.#readbacks <= 2) {
+			console.warn("Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently")
+			this.#readbacks+=5
+		}else if (this.#readbacks < 1) {
+			this.#readbacks++
+		}
 		return undefined as unknown as ImageData;
 	}
 

@@ -1313,30 +1313,12 @@ extern "C" {
             size_t rowBytes = w * 4;
             
             #ifndef __APPLE__
-            if (gpuContextReady && obj->hasBackendTex) {
-                // mainThreadCtx->context->flushAndSubmit(obj->workSurface);
-                auto img = SkImages::BorrowTextureFrom(
-                    mainThreadCtx->context.get(),
-                    obj->workBackendTex,
-                    kTopLeft_GrSurfaceOrigin,
-                    kN32_SkColorType,
-                    kPremul_SkAlphaType,
-                    nullptr
-                )->makeRasterImage();
-                
-                if (img) {
-                    // canvas->drawImage(img, 0, 0);
-                    return img->readPixels(
-                        dstInfo, 
-                        out_buffer, 
-                        rowBytes, 
-                        x, 
-                        y, 
-                        SkImage::CachingHint::kDisallow_CachingHint
-                    );
-                }else {
-                    return false;
-                }
+            if (gpuContextReady && obj->hasBackendTex && obj->workSurface) {
+                // 1. Flush pending Skia draw commands to the GPU and wait for completion
+                mainThreadCtx->context->flushAndSubmit(obj->workSurface.get(), GrSyncCpu::kYes);
+
+                // 2. Read directly from workSurface (handles origin & color type automatically)
+                return obj->workSurface->readPixels(dstInfo, out_buffer, rowBytes, x, y);
             }
             #else
             auto img = obj->workSurface->makeImageSnapshot();

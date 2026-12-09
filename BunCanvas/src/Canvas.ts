@@ -28,12 +28,12 @@ export class Canvas {
 	
 	set width(v : number){
 		this.#dim[0] = v<1?1:v;
-		// @ts-expect-error Supress error on non-callable method on public interface
+		// @ts-expect-error Supress error on method overload not available on public interface
 		this.#ctx.reset(INTERNAL_TOKEN, this.#dim[0], this.#dim[1])
 	}
 	set height(v : number){
 		this.#dim[1] = v<1?1:v
-		// @ts-expect-error Supress error on non-callable method on public interface
+		// @ts-expect-error Supress error on method overload not available on public interface
 		this.#ctx.reset(INTERNAL_TOKEN, this.#dim[0], this.#dim[1])
 	}
 	get width() : number{

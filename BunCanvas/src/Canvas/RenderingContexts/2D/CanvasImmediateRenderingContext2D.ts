@@ -277,6 +277,7 @@ export class CanvasImmediateRenderingContext2D extends CanvasRenderingContext2D 
 		throw new TypeError("Failed to execute 'drawImage' on 'CanvasRenderingContext2D': The provided value is not of type '(Image or Canvas)'.")
 	}
 	getImageData(x: number, y: number, w: number, h: number): ImageData {
+		super.getImageData(x,y,w,h)
 		const arr = new Uint8ClampedArray(w * h * 4);
 		lib.symbols.canvas_get_image_data(ptrs.get(this), x, y, w, h, ptr(arr));
 		return new ImageData(arr, w, h);

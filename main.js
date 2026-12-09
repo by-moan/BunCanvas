@@ -14,7 +14,9 @@ window.onresize = (evt)=>{
     ctx.font = "20px GoogleSansCode Nerd Font"
 }
 
-
+ctx.getImageData(0,0,10,10)
+ctx.getImageData(0,0,10,10)
+ctx.getImageData(0,0,10,10)
 let text = ""
 let cursor = 0
 /**

@@ -870,9 +870,17 @@ export class CanvasBatchedRenderingContext2D extends CanvasRenderingContext2D {
 	}
 
 	getImageData(x: number, y: number, w: number, h: number): ImageData {
+		if (!w) {
+			throw new SyntaxError("Failed to execute 'getImageData' on 'CanvasRenderingContext2D': The source width is 0.")
+		}
+		if (!h) {
+			throw new SyntaxError("Failed to execute 'getImageData' on 'CanvasRenderingContext2D': The source height is 0.")
+		}
+		super.getImageData(x,y,w,h);
 		const arr = new Uint8ClampedArray(w * h * 4);
 		this.#flush(true)
-		lib.symbols.canvas_get_image_data(ptrs.get(this), x, y, w, h, ptr(arr));
+		const _ptr = ptrs.get(this)
+		if (_ptr) lib.symbols.canvas_get_image_data(_ptr, x, y, w, h, ptr(arr));
 		return new ImageData(arr, w, h);
 	}
 

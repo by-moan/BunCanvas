@@ -20,15 +20,6 @@ export class Canvas {
 
 	#resizequeued = false;
 
-	#resizeQueueCb(){
-		if (this.#ctx) {
-			// @ts-expect-error Supress error on non-callable method on public interface
-			this.#ctx.reset(INTERNAL_TOKEN, this.#dim[0], this.#dim[1])
-		}
-		this.#resizequeued = false
-	}
-	#resizeQueueCbBound = ()=>this.#resizeQueueCb()
-
 	#ctx : CanvasRenderingContext2D | null = null;
 	constructor(w=1,h=1) {
 		this.#dim[0] = w;
@@ -37,17 +28,13 @@ export class Canvas {
 	
 	set width(v : number){
 		this.#dim[0] = v<1?1:v;
-		if (!this.#resizequeued) {
-			this.#resizequeued = true;
-			queueMicrotask(this.#resizeQueueCbBound)
-		}
+		// @ts-expect-error Supress error on non-callable method on public interface
+		this.#ctx.reset(INTERNAL_TOKEN, this.#dim[0], this.#dim[1])
 	}
 	set height(v : number){
 		this.#dim[1] = v<1?1:v
-		if (!this.#resizequeued) {
-			this.#resizequeued = true;
-			queueMicrotask(this.#resizeQueueCbBound)
-		}
+		// @ts-expect-error Supress error on non-callable method on public interface
+		this.#ctx.reset(INTERNAL_TOKEN, this.#dim[0], this.#dim[1])
 	}
 	get width() : number{
 		return this.#dim[0]

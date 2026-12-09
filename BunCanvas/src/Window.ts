@@ -535,8 +535,12 @@ export class Window extends WindowEventTarget {
 }
 
 let rAf;
-rAf = function requestAnimationFrame(callback :(cb : any)=>void) : void {
-	requestedFrames.push(callback);
+rAf = function requestAnimationFrame(callback :(cb : any)=>void, target? : Window) : void {
+	if (!target) {
+		requestedFrames.push(callback);
+	}else {
+		target.requestAnimationFrame(callback);
+	}
 }
 rAf.toString = () =>
 	`function requestAnimationFrame() { [native code] }`;

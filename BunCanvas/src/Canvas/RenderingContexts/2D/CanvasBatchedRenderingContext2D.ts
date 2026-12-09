@@ -762,14 +762,12 @@ export class CanvasBatchedRenderingContext2D extends CanvasRenderingContext2D {
 		let off = this.#alloc(40);
 
 		this.#i32[off >> 2] = CanvasBatchOperationType.FillText;
-		this.#i32[(off + 4) >> 2] = text.length;
+		this.#i32[(off + 4) >> 2] = encoded.byteLength - 1;
 		writePtrU64(this.#u32, (off + 8) >> 2, ptr(encoded))
-		// this.#u64[(off + 8) >> 3] = BigInt(ptr(encoded));
 		this.#f64[(off + 16) >> 3] = x;
 		this.#f64[(off + 24) >> 3] = y;
 		this.#f64[(off + 32) >> 3] = maxWidth;
 		this.#scheduleFlush();
-		// lib.symbols.canvas_fill_text(ptrs.get(this),encoder.encode(`${text}\0`),x,y,maxWidth)
 	}
 
 	strokeText(text:string,x:number,y:number, maxWidth = -1){

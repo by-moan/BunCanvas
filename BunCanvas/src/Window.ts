@@ -51,6 +51,8 @@ export class Window extends WindowEventTarget {
 	#kUpViewer = new Int32Array(toArrayBuffer(lib.symbols.get_kUpViewer()!,0, 7 * 4));
 
 	#wInputViewer = new Uint32Array(toArrayBuffer(lib.symbols.get_inputViewer()!,0, 2 * 4));
+
+	#canvases : Array<Canvas> = []
 	
 
 	#getGlfwKeyLocation(kcode: number): number {
@@ -94,6 +96,7 @@ export class Window extends WindowEventTarget {
 	}
 
 	#processEvents() {
+		const eArr : Array<Event> = []
 		if (this.#wPropertiesViewer[0] !== 0) {
 			this.#wPropertiesViewer[0] = 0;
 			if (this.hasListeners("resize")) {
@@ -103,7 +106,7 @@ export class Window extends WindowEventTarget {
 
 		if (this.#mMoveViewer[0] !== 0) {
 			this.#mMoveViewer[0] = 0;
-			if (this.hasListeners("mousemove")) {
+			if (this.hasListeners("mousemove") || this.#canvases.some((cnv)=>{return cnv.hasListeners("mousemove")})) {
 				const evt = new MouseEvent("mousemove", {
 					button: 0,
 					buttons: this.#mMoveViewer[5],
@@ -120,6 +123,7 @@ export class Window extends WindowEventTarget {
 					bubbles: true,
 					cancelable: true,
 				});
+				eArr.push(evt)
 				this.dispatchEvent(evt);
 			}
 		}
@@ -127,7 +131,7 @@ export class Window extends WindowEventTarget {
 		if (this.#mDownViewer[0] !== 0) {
 			this.#mDownViewer[0] = 0;
 
-			if (this.#mDownViewer[3] === 2 && this.hasListeners("contextmenu")) {
+			if (this.#mDownViewer[3] === 2 && (this.hasListeners("contextmenu") || this.#canvases.some((cnv)=>{return cnv.hasListeners("contextmenu")}))) {
 				const ctxEvt = new MouseEvent("contextmenu", {
 					clientX: this.#mDownViewer[1],
 					clientY: this.#mDownViewer[2],
@@ -142,10 +146,11 @@ export class Window extends WindowEventTarget {
 					bubbles: true,
 					cancelable: true,
 				});
+				eArr.push(ctxEvt)
 				this.dispatchEvent(ctxEvt);
 			}
 
-			if (this.hasListeners("mousedown")) {
+			if (this.hasListeners("mousedown") || this.#canvases.some((cnv)=>{return cnv.hasListeners("mousedown")})) {
 				const evt = new MouseEvent("mousedown", {
 					clientX: this.#mDownViewer[1],
 					clientY: this.#mDownViewer[2],
@@ -160,13 +165,14 @@ export class Window extends WindowEventTarget {
 					bubbles: true,
 					cancelable: true,
 				});
+				eArr.push(evt)
 				this.dispatchEvent(evt);
 			}
 		}
 
 		if (this.#mUpViewer[0] !== 0) {
 			this.#mUpViewer[0] = 0;
-			if (this.hasListeners("mouseup")) {
+			if (this.hasListeners("mouseup") || this.#canvases.some((cnv)=>{return cnv.hasListeners("mouseup")})) {
 				const evt = new MouseEvent("mouseup", {
 					clientX: this.#mUpViewer[1],
 					clientY: this.#mUpViewer[2],
@@ -181,13 +187,14 @@ export class Window extends WindowEventTarget {
 					bubbles: true,
 					cancelable: true,
 				});
+				eArr.push(evt)
 				this.dispatchEvent(evt);
 			}
 		}
 
 		if (this.#mClickViewer[0] !== 0) {
 			this.#mClickViewer[0] = 0;
-			if (this.hasListeners("click")) {
+			if (this.hasListeners("click") || this.#canvases.some((cnv)=>{return cnv.hasListeners("click")})) {
 				const evt = new MouseEvent("click", {
 					clientX: this.#mClickViewer[1],
 					clientY: this.#mClickViewer[2],
@@ -203,13 +210,14 @@ export class Window extends WindowEventTarget {
 					bubbles: true,
 					cancelable: true,
 				});
+				eArr.push(evt)
 				this.dispatchEvent(evt);
 			}
 		}
 
 		if (this.#mWheelViewer[0] !== 0) {
 			this.#mWheelViewer[0] = 0;
-			if (this.hasListeners("wheel")) {
+			if (this.hasListeners("wheel") || this.#canvases.some((cnv)=>{return cnv.hasListeners("wheel")})) {
 				const evt = new WheelEvent("wheel", {
 					deltaX: -this.#mWheelViewer[1] * 120,
 					deltaY: -this.#mWheelViewer[2] * 120,
@@ -228,6 +236,7 @@ export class Window extends WindowEventTarget {
 					bubbles: true,
 					cancelable: true,
 				});
+				eArr.push(evt)
 				this.dispatchEvent(evt);
 			}
 		}
@@ -278,16 +287,18 @@ export class Window extends WindowEventTarget {
 					}
 				}
 			}
-			if (this.hasListeners("keydown")) {
+			if (this.hasListeners("keydown") || this.#canvases.some((cnv)=>{return cnv.hasListeners("keydown")})) {
 				const evt = this.#createKeyboardEvent("keydown", this.#kDownViewer);
+				eArr.push(evt)
 				this.dispatchEvent(evt);
 			}
 		}
 
 		if (this.#kUpViewer[0] !== 0) {
 			this.#kUpViewer[0] = 0;
-			if (this.hasListeners("keyup")) {
+			if (this.hasListeners("keyup") || this.#canvases.some((cnv)=>{return cnv.hasListeners("keyup")})) {
 				const evt = this.#createKeyboardEvent("keyup", this.#kUpViewer);
+				eArr.push(evt)
 				this.dispatchEvent(evt);
 			}
 		}
@@ -295,14 +306,18 @@ export class Window extends WindowEventTarget {
 		if (this.#wPropertiesViewer[4] !== 0) {
 			this.#wPropertiesViewer[4] = 0;
 			if (this.hasListeners("focus")) {
-				this.dispatchEvent(new Event("focus"));
+				const evt = new Event("focus");
+				// eArr.push(evt)
+				this.dispatchEvent(evt);
 			}
 		}
 
 		if (this.#wPropertiesViewer[5] !== 0) {
 			this.#wPropertiesViewer[5] = 0;
 			if (this.hasListeners("blur")) {
-				this.dispatchEvent(new Event("blur"));
+				const evt = new Event("blur")
+				// eArr.push(evt)
+				this.dispatchEvent(evt);
 			}
 		}
 
@@ -319,6 +334,22 @@ export class Window extends WindowEventTarget {
 					isComposing: false,
 				});
 				this.dispatchEvent(inputEvent);
+			}
+		}
+		this.#processEventsOnCanvases(eArr)
+	}
+
+	#processEventsOnCanvases(events : Array<Event>) {
+		for (const canvas of this.#canvases) {
+			const cRect = canvas.getBoundingClientRect()
+			//Only fire events if the mouse is inside the canvas' rect
+			if (
+				this.#mMoveViewer[1] >= cRect.left && this.#mMoveViewer[2] >= cRect.top &&
+				this.#mMoveViewer[1] <= cRect.right && this.#mMoveViewer[2] <= cRect.bottom
+			){
+				for (const event of events) {
+					canvas.dispatchEvent(event)
+				}
 			}
 		}
 	}
@@ -509,6 +540,7 @@ export class Window extends WindowEventTarget {
 				console.error("Canvas was not found")
 				return
 			}
+			this.#canvases.push(canvas)
 			lib.symbols.canvas_append(canvasPtr)
 		})
 	}

@@ -1,6 +1,7 @@
 import { lib } from "../internal/symbols.js";
 import { INTERNAL_TOKEN } from "../internal/ConstructEnforcer.js";
 import { CanvasBatchedRenderingContext2D, CanvasImmediateRenderingContext2D, CanvasRenderingContext2D, ctx2ds } from "./Canvas/RenderingContexts/CanvasRenderingContext2D";
+import { CanvasEventTarget } from "./Event/Targets/CanvasEventTarget.js";
 
 const canvasFinalizationRegistry = new FinalizationRegistry((ptr: any)=>{
     lib.symbols.canvas_destroy(ptr);
@@ -17,11 +18,12 @@ interface CanvasRenderingContext2DSettings {
 
 type RenderingContext = CanvasRenderingContext2D;
 
-export class Canvas {
+export class Canvas extends CanvasEventTarget {
 	#dim = new Float64Array(2);
 
 	#ctx : CanvasRenderingContext2D | null = null;
 	constructor(w=1,h=1) {
+		super()
 		this.#dim[0] = w;
 		this.#dim[1] = h;
 	}

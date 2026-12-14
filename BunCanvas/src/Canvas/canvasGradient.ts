@@ -32,9 +32,9 @@ export class CanvasGradient {
         points[2] angle
     */
     
-    constructor(token: {}, type : GradientType, a : number, x1 : number, y1 : number);
-    constructor(token: {}, type : GradientType, x1 : number, y1 : number, x2 : number, y2 : number);
-    constructor(token: {}, type : GradientType, x1 : number, y1 : number, x2 : number, y2 : number, r0 : number, r1 : number);
+    constructor(token: {}, type : GradientType.Conic, a : number, x1 : number, y1 : number);
+    constructor(token: {}, type : GradientType.Linear, x1 : number, y1 : number, x2 : number, y2 : number);
+    constructor(token: {}, type : GradientType.Radial, x0 : number, y0 : number, r0 : number, x1 : number, y1 : number, r1 : number);
     constructor(...args : any[]){
         if (args[0] !== INTERNAL_TOKEN) throwIllegalConstructor(this)
         this.type = args[1]
@@ -49,9 +49,9 @@ export class CanvasGradient {
             case GradientType.Radial: {
                 this.points[0] = args[2]
                 this.points[1] = args[3]
-                this.points[2] = args[4]
+                this.points[2] = args[6]
                 this.points[3] = args[5]
-                this.points[4] = args[6]
+                this.points[4] = args[4]
                 this.points[5] = args[7]
                 break;
             }

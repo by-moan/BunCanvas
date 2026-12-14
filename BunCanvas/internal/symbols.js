@@ -324,7 +324,7 @@ export const lib = dlopen(dlPath, {
 		returns: "void",
 	},
 	canvas_set_text_baseline: {
-		args: ["ptr", "int"],
+		args: ["ptr", "i32"],
 		returns: "bool",
 	},
 	canvas_set_text_align: {

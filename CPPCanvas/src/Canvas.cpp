@@ -1599,8 +1599,8 @@ extern "C" {
         ctx->currentState.font_current.getMetrics(&m);
         float finalY = 0.f;
         switch (ctx->currentState.textBaseline) {
-            case CanvasTextBaseLine::Top :
-                finalY = y - m.fTop;
+            case CanvasTextBaseLine::Top:
+                finalY = y - m.fAscent;
                 break;
 
             case CanvasTextBaseLine::Middle:
@@ -1612,16 +1612,18 @@ extern "C" {
                 break;
 
             case CanvasTextBaseLine::Bottom:
-                finalY = y - m.fBottom;
+                finalY = y - m.fDescent;
                 break;
 
             case CanvasTextBaseLine::Hanging:
-                finalY = y - m.fAscent;
+                // Skia's fCapHeight or ~80% of ascent matches browser hanging baseline
+                finalY = y - (m.fCapHeight > 0 ? m.fCapHeight : -m.fAscent * 0.8f);
                 break;
 
             case CanvasTextBaseLine::Ideographic:
-                finalY = y - m.fDescent;
+                finalY = y - m.fBottom;
                 break;
+
             default: break;
         }
         float finalX = 0.f;
@@ -1644,18 +1646,12 @@ extern "C" {
             default: break;
         }
         
-        if (width > maxWidth && maxWidth > -1) {
+        if (width > maxWidth && maxWidth > 0) { // Note: spec ignores maxWidth <= 0
             float scale = maxWidth / width;
             (*ctx)()->save();
             (*ctx)()->translate(x, y);
             (*ctx)()->scale(scale, 1.0f);
-            // if(ctx->currentState.shadowBlurColor.getAlpha() > 0) {
-            //     SkPaint shColor = ctx->currentState.shadowBlurColor;
-            //     auto _af = shColor.getAlphaf()*ctx->currentState.globalAlpha;
-            //     shColor.setAlphaf(_af);
-            //     (*ctx)()->drawString(txt, finalX+ctx->currentState.shadowBlurOffsetX, finalY+ctx->currentState.shadowBlurOffsetY, ctx->currentState.font_current, shColor);
-            // }
-            (*ctx)()->drawString(txt, finalX, finalY, ctx->currentState.font_current, fColor);
+            (*ctx)()->drawString(txt, finalX - x, finalY - y, ctx->currentState.font_current, fColor);
             (*ctx)()->restore();
         } else {
             (*ctx)()->drawString(txt, finalX, finalY, ctx->currentState.font_current, fColor);

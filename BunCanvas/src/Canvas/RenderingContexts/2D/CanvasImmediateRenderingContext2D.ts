@@ -158,7 +158,7 @@ export class CanvasImmediateRenderingContext2D extends CanvasRenderingContext2D 
 
 	set globalCompositeOperation(operation : CanvasBlendModeArg) {
 		const composite = CanvasBlendMode[operation]
-		if (!composite) return;
+		if (typeof composite === "undefined") return;
 		if(lib.symbols.canvas_set_composite_operation(ptrs.get(this),composite)) {
 			this.#currentState.compositeOperation = operation;
 		}
@@ -408,7 +408,7 @@ export class CanvasImmediateRenderingContext2D extends CanvasRenderingContext2D 
 
 	set textBaseline(baseline : CanvasTextBaselineArg){
 		const bl = CanvasTextBaseline[baseline]
-		if (!bl) return;
+		if (typeof bl === "undefined") return;
 		if (lib.symbols.canvas_set_text_baseline(ptrs.get(this),bl)) {
 			this.#currentState.textBaseline = baseline
 		}
@@ -416,7 +416,7 @@ export class CanvasImmediateRenderingContext2D extends CanvasRenderingContext2D 
 
 	set textAlign(alignment : CanvasTextAlignmentArg){
 		const al = CanvasTextAlignment[alignment];
-		if (!al) return;
+		if (typeof al === "undefined") return;
 		if (lib.symbols.canvas_set_text_align(ptrs.get(this),al)) {
 			this.#currentState.textAlign = alignment
 		}
@@ -444,7 +444,7 @@ export class CanvasImmediateRenderingContext2D extends CanvasRenderingContext2D 
 	//     lib.symbols.canvas_clear_rect(x,y,w,h)
 	// }
     constructor(width : number, height : number, cnv : Canvas, args: any, token: {}) {
-        super();
+        super(args,token);
 		if (token !== INTERNAL_TOKEN) throwIllegalConstructor(this)
 		const { desynchronized = false, alpha = true, willReadFrequently = false } = args ?? {};
 		const renderContextPtr = lib.symbols.canvas_get_context2D(width,height, desynchronized, alpha, willReadFrequently, true)

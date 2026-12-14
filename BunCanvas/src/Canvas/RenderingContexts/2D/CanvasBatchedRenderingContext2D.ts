@@ -43,8 +43,7 @@ export class CanvasBatchedRenderingContext2D extends CanvasRenderingContext2D {
 
 	//#region Lifecycle & Context Management
 	constructor(width : number, height : number, cnv : Canvas, args: any, token: {}) {
-        super();
-		if (token !== INTERNAL_TOKEN) throwIllegalConstructor(this)
+        super(args,token);
 		const { desynchronized = false, alpha = true, willReadFrequently = false } = args ?? {};
 		const renderContextPtr = lib.symbols.canvas_get_context2D(width,height, desynchronized, alpha, willReadFrequently, false)
 		this.#owner = cnv
@@ -737,7 +736,7 @@ export class CanvasBatchedRenderingContext2D extends CanvasRenderingContext2D {
 
 	set textAlign(alignment : CanvasTextAlignmentArg){
 		const al = CanvasTextAlignment[alignment];
-		if (!al) return;
+		if (typeof al === "undefined") return;
 		let off = this.#alloc(8);
 		this.#i32[off >> 2] = CanvasBatchOperationType.SetTextAlign;
 		this.#i32[(off + 4) >> 2] = al;
@@ -747,7 +746,7 @@ export class CanvasBatchedRenderingContext2D extends CanvasRenderingContext2D {
 
 	set textBaseline(baseline : CanvasTextBaselineArg){
 		const bl = CanvasTextBaseline[baseline]
-		if (!bl) return;
+		if (typeof bl === "undefined") return;
 		let off = this.#alloc(8);
 		this.#i32[off >> 2] = CanvasBatchOperationType.SetTextBaseline;
 		this.#i32[(off + 4) >> 2] = bl;

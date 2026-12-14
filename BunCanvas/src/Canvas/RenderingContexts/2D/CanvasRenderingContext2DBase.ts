@@ -11,10 +11,12 @@ import { TextMetrics } from "../../../TextMetrics";
 import { Path2D } from "../../../Path2D";
 import { CanvasGradient } from "../../canvasGradient";
 import { ImageData } from "../../../ImageData";
+import { INTERNAL_TOKEN, throwIllegalConstructor } from "../../../../internal/ConstructEnforcer";
 
 export class CanvasRenderingContext2D {
 	//#region Lifecycle & Context Management
 	#readbacks = 0;
+	#readsFrequently = false;
 	get canvas(): Canvas {
 		return undefined as unknown as Canvas;
 	}
@@ -215,12 +217,15 @@ export class CanvasRenderingContext2D {
 	drawImage(img: Image | Canvas, ...args: Array<number>): void {}
 
 	getImageData(x: number, y: number, w: number, h: number): ImageData {
-		if (this.#readbacks >= 1 && this.#readbacks <= 2) {
-			console.warn("Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently")
-			this.#readbacks+=5
-		}else if (this.#readbacks < 1) {
-			this.#readbacks++
+		if (!this.#readsFrequently) {
+			if (this.#readbacks >= 1 && this.#readbacks <= 2) {
+				console.warn("Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently")
+				this.#readbacks+=5
+			}else if (this.#readbacks < 1) {
+				this.#readbacks++
+			}
 		}
+		
 		return undefined as unknown as ImageData;
 	}
 
@@ -234,6 +239,11 @@ export class CanvasRenderingContext2D {
 		dirtyHeight: number = data.height
 	): void {}
 	//#endregion
+
+	constructor(args: any, token : {}){
+		if (token !== INTERNAL_TOKEN) throwIllegalConstructor(this)
+		this.#readsFrequently = args?.willReadFrequently ?? false
+	}
 }
 export class Render2DState {
     lineWidth = 0;

@@ -272,7 +272,7 @@ export class Window extends WindowEventTarget {
 					this.dispatchEvent(inputEvent);
 				}
 				//@ts-expect-error it *actually* does have overlap, from a-z, f1-f12 and modifiers seeing if it is "v" between all of those
-				if (this.#kDownViewer[4] && key == "v"){
+				if (process.platform != 'darwin'?this.#kDownViewer[4]:this.#kDownViewer[6] && key == "v"){
 					const clipBuffer = lib.symbols.get_clipboard_contents();
 					if (clipBuffer && this.hasListeners("input")) {
 						const str = new CString(clipBuffer).toString()
